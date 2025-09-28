@@ -11,7 +11,8 @@ use App\Http\Controllers\Api\AuthController;
 |--------------------------------------------------------------------------
 |
 | Aquí registramos las rutas de la API.
-| El middleware "auth:sanctum" protege las rutas que requieran autenticación.
+| Para pruebas rápidas, /usuarios/listUsers no requiere auth, 
+| el resto sigue protegido con auth:sanctum.
 |
 */
 
@@ -20,9 +21,13 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-// 🔒 Rutas protegidas de usuarios (CRUD)
+//  Ruta de prueba para listar usuarios sin autenticación
+Route::prefix('usuarios')->group(function () {
+    Route::get('/listUsers', [UsuarioController::class, 'index']); // SIN auth
+});
+
+//  Rutas protegidas de usuarios (CRUD)
 Route::middleware('auth:sanctum')->prefix('usuarios')->group(function () {
-    Route::get('/listUsers', [UsuarioController::class, 'index']);
     Route::post('/addUser', [UsuarioController::class, 'store']);
     Route::get('/getUser/{id}', [UsuarioController::class, 'show']);
     Route::put('/updateUser/{id}', [UsuarioController::class, 'update']);
